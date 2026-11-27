@@ -15,7 +15,6 @@ const FLASH: [string, string] = ['SummonerFlash', 'Flash']
 /** A sample match (you're Ahri mid) for previewing the sheet without a game running. */
 export const DEMO_GAME: LiveGame = {
   activePlayer: { riotId: 'You#DEMO' },
-  gameData: { gameMode: 'CLASSIC', gameTime: 754 },
   allPlayers: [
     player('Garen', 'Garen', 'ORDER', 'TOP', 9, FLASH, ['SummonerTeleport', 'Teleport'], 'Ally1#DEMO'),
     player('LeeSin', 'Lee Sin', 'ORDER', 'JUNGLE', 10, FLASH, ['SummonerSmite', 'Smite'], 'Ally2#DEMO'),

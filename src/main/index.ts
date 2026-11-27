@@ -8,6 +8,29 @@ const LIVE_URL = 'https://127.0.0.1:2999/liveclientdata/allgamedata'
 const POLL_MS = 2000
 const boundsFile = () => join(app.getPath('userData'), 'window.json')
 
+const identity = (p: LiveGame['activePlayer']) => ({
+  riotId: p.riotId, riotIdGameName: p.riotIdGameName, riotIdTagLine: p.riotIdTagLine, summonerName: p.summonerName,
+})
+
+/**
+ * Keeps only the fields the sheet uses. The full response also carries items, runes, scores, stats
+ * and events, which change every second and would make every poll look like a new game state.
+ */
+function trim(game: LiveGame): LiveGame {
+  return {
+    activePlayer: identity(game.activePlayer ?? {}),
+    allPlayers: game.allPlayers.map((p) => ({
+      ...identity(p),
+      championName: p.championName,
+      rawChampionName: p.rawChampionName,
+      level: p.level,
+      position: p.position,
+      team: p.team,
+      summonerSpells: p.summonerSpells,
+    })),
+  }
+}
+
 /**
  * Reads the game's Live Client Data API. The game serves it on localhost with a self-signed Riot
  * certificate, so certificate checks are off for this one local request only.
@@ -23,7 +46,7 @@ function fetchLiveGame(): Promise<LiveGame | null> {
         try {
           const game = JSON.parse(body) as LiveGame
           // During loading the API answers before players are filled in.
-          resolve(game.allPlayers?.length ? game : null)
+          resolve(game.allPlayers?.length ? trim(game) : null)
         } catch {
           resolve(null)
         }
@@ -75,11 +98,18 @@ function createWindow() {
   else win.loadFile(join(import.meta.dirname, '../renderer/index.html'), { search: query })
 
   let last: GameStatus = { state: 'waiting' }
+  let lastJson = JSON.stringify(last)
   let timer: NodeJS.Timeout
   const poll = async () => {
     const game = await fetchLiveGame()
-    last = game ? { state: 'live', game } : { state: 'waiting' }
-    if (!win.isDestroyed()) win.webContents.send('game-status', last)
+    const status: GameStatus = game ? { state: 'live', game } : { state: 'waiting' }
+    // The trimmed game only changes on level-ups and the like, so most polls send nothing.
+    const json = JSON.stringify(status)
+    if (json !== lastJson) {
+      last = status
+      lastJson = json
+      if (!win.isDestroyed()) win.webContents.send('game-status', last)
+    }
     timer = setTimeout(poll, POLL_MS)
   }
   poll()

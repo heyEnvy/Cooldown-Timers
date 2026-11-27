@@ -94,7 +94,8 @@ button { font: inherit; color: inherit; }
 .banner { color: var(--muted); font-size: 12px; padding: 0 2px; }
 .link { border: 0; background: none; color: var(--demo); padding: 0; cursor: pointer; }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+/* flex: none stops the scrolling column from squashing cards when they don't all fit. */
+.card { flex: none; background: var(--card); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 .card.lane { background: var(--card-lane); border-color: #3a3424; }
 
 .card-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }

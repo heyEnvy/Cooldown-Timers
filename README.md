@@ -22,6 +22,8 @@ npm start              # build and open the window
 npm start -- --demo    # open with a sample game, no League needed
 ```
 
+To build a standalone Windows app instead, run `npm run dist`. It creates `dist/EnvyCustomClient.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
+
 Play League in **Borderless** or **Windowed** mode so the window can stay on top. The sheet fills in after the loading screen, when the game's local [Live Client Data API](https://developer.riotgames.com/docs/lol#game-client-api) comes up.
 
 ## Updating the data

@@ -57,7 +57,6 @@ export interface LivePlayer {
 export interface LiveGame {
   activePlayer: Pick<LivePlayer, 'riotId' | 'riotIdGameName' | 'riotIdTagLine' | 'summonerName'>
   allPlayers: LivePlayer[]
-  gameData: { gameMode: string; gameTime: number }
 }
 
 export type GameStatus = { state: 'waiting' } | { state: 'live'; game: LiveGame }
