@@ -8,8 +8,11 @@ A small window that sits on top of League of Legends and shows your enemies' coo
 - **Ultimate rank.** The ult's likely rank is highlighted from the enemy's level (6 / 11 / 16).
 - **Key abilities.** Escapes and spell shields (Yasuo W, Yone E, Kassadin E...) are marked by default. Click any Q/W/E to mark or unmark it, and the choice is saved per champion.
 - **Ranges.** Hover an ability to see its range.
+- **Timers (off by default, custom games only).** Turn on **Timers** and click an enemy's summoner spell or ult when you see it used. It shows the game time it's back up, for example `up 18:02`. Click again to clear it. There are no alerts or sounds.
 
-It's a reference sheet, not a timer: it never tracks when an enemy uses something, and it only shows the same numbers you'd find on the wiki. Riot's rules for third-party apps ban tracking enemy cooldowns and ultimate timers. They don't say whether a static sheet like this is allowed, and the app isn't registered with Riot, so use it at your own risk.
+## Use in matchmade games
+
+This is an educational project. Riot's rules for third-party apps ban tracking enemy summoner spell and ability cooldowns, including helping players track them with timers. Keep **Timers** off outside custom games. The app can't tell a custom game from a matchmade one, so that's up to you. Without timers it's a reference sheet with the same numbers you'd find on the wiki; Riot's rules don't say whether that's allowed. The app isn't registered with Riot, so use it at your own risk.
 
 ## Running it
 

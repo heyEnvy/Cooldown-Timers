@@ -35,7 +35,7 @@ function trim(game: LiveGame): LiveGame {
  * Reads the game's Live Client Data API. The game serves it on localhost with a self-signed Riot
  * certificate, so certificate checks are off for this one local request only.
  */
-function fetchLiveGame(): Promise<LiveGame | null> {
+function fetchLiveGame(): Promise<{ game: LiveGame; gameTime: number } | null> {
   return new Promise((resolve) => {
     const req = request(LIVE_URL, { rejectUnauthorized: false, timeout: 1500 }, (res) => {
       if (res.statusCode !== 200) { res.resume(); return resolve(null) }
@@ -44,9 +44,9 @@ function fetchLiveGame(): Promise<LiveGame | null> {
       res.on('data', (chunk) => (body += chunk))
       res.on('end', () => {
         try {
-          const game = JSON.parse(body) as LiveGame
+          const game = JSON.parse(body) as LiveGame & { gameData?: { gameTime?: number } }
           // During loading the API answers before players are filled in.
-          resolve(game.allPlayers?.length ? trim(game) : null)
+          resolve(game.allPlayers?.length ? { game: trim(game), gameTime: game.gameData?.gameTime ?? 0 } : null)
         } catch {
           resolve(null)
         }
@@ -101,8 +101,8 @@ function createWindow() {
   let lastJson = JSON.stringify(last)
   let timer: NodeJS.Timeout
   const poll = async () => {
-    const game = await fetchLiveGame()
-    const status: GameStatus = game ? { state: 'live', game } : { state: 'waiting' }
+    const live = await fetchLiveGame()
+    const status: GameStatus = live ? { state: 'live', game: live.game } : { state: 'waiting' }
     // The trimmed game only changes on level-ups and the like, so most polls send nothing.
     const json = JSON.stringify(status)
     if (json !== lastJson) {
@@ -110,6 +110,8 @@ function createWindow() {
       lastJson = json
       if (!win.isDestroyed()) win.webContents.send('game-status', last)
     }
+    // The game clock is sent on its own so it doesn't count as a game change. It drives the optional timers.
+    if (live && !win.isDestroyed()) win.webContents.send('game-clock', { gameTime: live.gameTime, at: Date.now() })
     timer = setTimeout(poll, POLL_MS)
   }
   poll()

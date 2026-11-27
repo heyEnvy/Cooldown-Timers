@@ -37,7 +37,7 @@ button { font: inherit; color: inherit; }
   -webkit-app-region: drag;
 }
 .titlebar button, .titlebar .segmented { -webkit-app-region: no-drag; }
-.title { font-weight: 600; letter-spacing: 0.01em; }
+.title { font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .spacer { flex: 1; }
 
 .pill {
@@ -140,3 +140,21 @@ button { font: inherit; color: inherit; }
 .missing { color: var(--muted); padding: 8px 10px; margin: 0; border-top: 1px solid var(--line); }
 
 .footer { padding: 5px 12px; font-size: 10.5px; color: var(--dim); border-top: 1px solid var(--line); }
+
+/* Optional timers (custom games only) */
+.toggle {
+  border: 1px solid var(--line);
+  background: none;
+  color: var(--muted);
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.toggle.on { color: var(--accent); border-color: #5a4a26; background: rgba(200, 164, 90, 0.1); }
+.timers-note { color: var(--accent); }
+.summoner { border: 0; background: none; padding: 2px 3px; border-radius: 4px; }
+.summoner:disabled { cursor: default; }
+.summoner.clickable { cursor: pointer; }
+.summoner.clickable:hover { background: #222634; }
+.summoner.timed span, .up-at { color: var(--accent); font-weight: 700; }
