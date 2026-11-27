@@ -1,14 +1,19 @@
 # Envy Custom Client
 
-A small window that sits on top of League of Legends and shows your enemies' cooldowns: summoner spells, ultimates, and every basic ability per rank. It finds the enemy champions on its own once the game loads, so there's nothing to type.
+A small window that sits on top of League of Legends and shows your enemies' cooldowns. It finds the enemy champions once the game loads, so there's nothing to type.
 
 ![Screenshot](docs/screenshot.png)
 
-- **Lane view.** If you're mid, top or bot, your lane opponent is open and the rest are collapsed (click one to open it). Jungle, or games without assigned lanes, show everyone. Switch to **All** any time.
-- **Ultimate rank.** The ult's likely rank is highlighted from the enemy's level (6 / 11 / 16).
-- **Key abilities.** Escapes and spell shields (Yasuo W, Yone E, Kassadin E...) are marked by default. Click any Q/W/E to mark or unmark it, and the choice is saved per champion.
-- **Ranges.** Hover an ability to see its range.
-- **Timers (off by default, custom games only).** Turn on **Timers** and click an enemy's summoner spell or ult when you see it used. It shows the game time it's back up, for example `up 18:02`. Click again to clear it. There are no alerts or sounds.
+It has two tabs:
+
+- **Tracker** puts all five enemies on one screen with large icons: both summoner spells, the ultimate, and any basic abilities you pick. Each tile shows the cooldown at the enemy's current level.
+- **Sheet** lists every ability per rank, one card per enemy. In **Lane** view your lane opponent is open and the others are collapsed; jungle, or games without assigned lanes, show everyone. Hover an ability to see its range.
+
+Click a Q, W or E in the Sheet to add it to the Tracker or take it off. The choice is saved per champion. By default the Tracker shows escapes and spell shields (Yasuo W, Yone E, Kassadin E...) and any basic ability with a cooldown of 60 seconds or more.
+
+Ranks come from the enemy's level. The ult rank is exact (6 / 11 / 16). The game doesn't report basic ability ranks, so the app assumes points are spread evenly over Q, W and E.
+
+**Timers** are off by default and meant for custom games only. Turn them on and click a tile, summoner spell or ult when you see it used. It shows the game time it comes back, for example `17:53`, and clears itself at that time. Click again to clear it early. There are no alerts or sounds.
 
 ## Use in matchmade games
 
@@ -27,7 +32,7 @@ npm start -- --demo    # open with a sample game, no League needed
 
 To build a standalone Windows app instead, run `npm run dist`. It creates `dist/EnvyCustomClient.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
 
-Play League in **Borderless** or **Windowed** mode so the window can stay on top. The sheet fills in after the loading screen, when the game's local [Live Client Data API](https://developer.riotgames.com/docs/lol#game-client-api) comes up.
+Play League in **Borderless** or **Windowed** mode so the window can stay on top. The window fills in after the loading screen, when the game's local [Live Client Data API](https://developer.riotgames.com/docs/lol#game-client-api) comes up.
 
 ## Updating the data
 

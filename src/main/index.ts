@@ -72,9 +72,9 @@ function loadBounds(): Electron.Rectangle | null {
 
 function createWindow() {
   const win = new BrowserWindow({
-    width: 380,
-    height: 600,
-    minWidth: 300,
+    width: 420,
+    height: 640,
+    minWidth: 420, // fits a full Tracker row: two summoners, the ult and three abilities
     minHeight: 200,
     ...loadBounds(),
     frame: false,

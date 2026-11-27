@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Ability } from './types'
-import { formatGameTime, gameTimeNow, summonerSeconds, ultSeconds } from './timers'
+import { abilitySeconds, basicRankAt, formatGameTime, gameTimeNow, summonerSeconds } from './timers'
 
-const ult = (ranks: number[] | null, recharge?: number[]): Ability => ({
+const ability = (ranks: number[] | null, recharge?: number[]): Ability => ({
   key: 'R', name: 'Ult', icon: '', range: null,
   cooldown: ranks ? { ranks, text: ranks.join(' / ') } : { ranks: null, text: 'varies' },
   recharge: recharge ? { ranks: recharge, text: recharge.join(' / ') } : null,
@@ -19,11 +19,18 @@ describe('timers', () => {
     expect(gameTimeNow({ gameTime: 100, at: 1000 }, 3500)).toBe(102.5)
   })
 
-  it('picks the ult cooldown for the rank', () => {
-    expect(ultSeconds(ult([120, 100, 80]), 2)).toBe(100)
-    expect(ultSeconds(ult([120, 100, 80]), 0)).toBeNull()
-    expect(ultSeconds(ult([2], [20]), 1)).toBe(20) // ammo ults use the charge time
-    expect(ultSeconds(ult(null), 1)).toBeNull()
+  it('picks the cooldown for the rank', () => {
+    expect(abilitySeconds(ability([120, 100, 80]), 2)).toBe(100)
+    expect(abilitySeconds(ability([120, 100, 80]), 0)).toBeNull()
+    expect(abilitySeconds(ability([25, 23, 21, 19, 17]), 9)).toBe(17) // clamps to the last rank
+    expect(abilitySeconds(ability([2], [20]), 1)).toBe(20) // ammo abilities use the charge time
+    expect(abilitySeconds(ability(null), 1)).toBeNull()
+  })
+
+  it('estimates basic ability rank from level', () => {
+    expect(basicRankAt(1, 0)).toBe(1)
+    expect(basicRankAt(9, 1)).toBe(3)
+    expect(basicRankAt(18, 3)).toBe(5)
   })
 
   it('only times summoners with a single cooldown', () => {

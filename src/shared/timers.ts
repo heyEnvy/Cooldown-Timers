@@ -15,12 +15,20 @@ export function summonerSeconds(s: EnemyView['summoners'][number]): number | nul
   return ranks?.length === 1 ? ranks[0] : null
 }
 
-/** Seconds until an ultimate is back at the given rank (1-3), or null when unknown. */
-export function ultSeconds(a: Ability, rank: number): number | null {
+/**
+ * Basic ability ranks aren't visible, so assume the points not spent on R are spread evenly
+ * over Q, W and E. Level 1 -> 1, level 9 (R1) -> 3, level 18 (R3) -> 5.
+ */
+export function basicRankAt(level: number, ultRank: number): number {
+  return Math.min(5, Math.max(1, Math.ceil((level - ultRank) / 3)))
+}
+
+/** Seconds until an ability is back at the given rank, or null when unknown. Ammo abilities use the charge time. */
+export function abilitySeconds(a: Ability, rank: number): number | null {
   const ranks = (a.recharge ?? a.cooldown)?.ranks
   if (!ranks?.length) return null
   if (ranks.length === 1) return ranks[0]
-  return rank >= 1 && rank <= ranks.length ? ranks[rank - 1] : null
+  return rank >= 1 ? ranks[Math.min(rank, ranks.length) - 1] : null
 }
 
 /** 754.2 -> "12:34" */
