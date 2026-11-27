@@ -12,7 +12,7 @@ function player(apiName: string, championName: string, team: string, position: s
 
 const FLASH: [string, string] = ['SummonerFlash', 'Flash']
 
-/** A sample match (you're Ahri mid) for previewing the sheet without a game running. */
+/** A sample match (you're Ahri mid) for previewing the app without a game running. */
 export const DEMO_GAME: LiveGame = {
   activePlayer: { riotId: 'You#DEMO' },
   allPlayers: [

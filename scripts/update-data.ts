@@ -138,6 +138,40 @@ function templateFields(wikitext: string): Record<string, string> {
 
 const fileUrl = (file: string) => `${WIKI}/Special:FilePath/${encodeURIComponent(file.replace(/ /g, '_'))}`
 
+/**
+ * Swaps each Special:FilePath link for the image's direct URL. A FilePath link goes through two
+ * redirects that can't be cached, so the app fetched every icon three times over each time it was
+ * shown, and any failed request left a blank square. Direct URLs can be cached for a year.
+ */
+async function resolveIcons(urls: string[]): Promise<Map<string, string>> {
+  const prefix = `${WIKI}/Special:FilePath/`
+  const files = [...new Set(urls)].map((u) => decodeURIComponent(u.slice(prefix.length)))
+  const out = new Map<string, string>()
+  for (let i = 0; i < files.length; i += 50) {
+    const batch = files.slice(i, i + 50)
+    const params = new URLSearchParams({
+      action: 'query', prop: 'imageinfo', iiprop: 'url', format: 'json', formatversion: '2',
+      redirects: '1', titles: batch.map((f) => `File:${f}`).join('|'),
+    })
+    const json = JSON.parse(await get(`${WIKI}/api.php?${params}`))
+    if (!json.query) throw new Error(`Icon lookup failed: ${JSON.stringify(json.error ?? json).slice(0, 200)}`)
+    const next = new Map<string, string>()
+    for (const r of [...(json.query.normalized ?? []), ...(json.query.redirects ?? [])]) next.set(r.from, r.to)
+    const direct = new Map<string, string>()
+    for (const page of json.query.pages) if (page.imageinfo?.[0]?.url) direct.set(page.title, page.imageinfo[0].url)
+    for (const file of batch) {
+      let t = `File:${file}`
+      for (let n = 0; n < 5 && next.has(t); n++) t = next.get(t)!
+      const url = direct.get(t)
+      if (url) out.set(fileUrl(file), url)
+    }
+    process.stdout.write(`\r  icons: ${Math.min(i + 50, files.length)}/${files.length}`)
+    await new Promise((r) => setTimeout(r, 300))
+  }
+  process.stdout.write('\n')
+  return out
+}
+
 type WikiChampion = Record<string, unknown> & { apiname?: string; skill_q?: string[]; skill_w?: string[]; skill_e?: string[]; skill_r?: string[] }
 type WikiSpell = { cooldown?: string; recharge?: string; maps?: { sr?: boolean }; icon?: string }
 
@@ -202,7 +236,8 @@ async function main() {
       key: w.key,
       name: w.ability.replace(/ \d$/, ''),
       // The wiki names most icons after the ability; some templates leave the field out or set it to false.
-      icon: fileUrl(fields.icon && fields.icon !== 'false' ? fields.icon : `${w.ability.replace(/ \d$/, '')}.png`),
+      // A few put the next field on the same line ("X.png |pre-blurb = ..."), so stop at the first |.
+      icon: fileUrl(fields.icon && fields.icon !== 'false' ? fields.icon.split('|')[0].trim() : `${w.ability.replace(/ \d$/, '')}.png`),
       cooldown: parseValues(field('cooldown') || field('static'), ranks),
       recharge: parseValues(field('recharge'), ranks),
       range: range ? expand(range, ranks) || null : null,
@@ -222,6 +257,13 @@ async function main() {
     if (!cooldown) continue
     summoners[name] = { name, icon: fileUrl(`${name}.png`), cooldown }
   }
+
+  console.log('Resolving icon URLs...')
+  const withIcons = [...Object.values(champions), ...Object.values(champions).flatMap((c) => c.abilities), ...Object.values(summoners)]
+  const direct = await resolveIcons(withIcons.map((x) => x.icon).filter((u): u is string => !!u))
+  for (const x of withIcons) if (x.icon) x.icon = direct.get(x.icon) ?? x.icon
+  const unresolved = withIcons.filter((x) => x.icon?.includes('Special:FilePath')).length
+  if (unresolved) console.log(`  ${unresolved} icons not found on the wiki (shown as blank squares)`)
 
   const data: GameData = { fetchedAt: new Date().toISOString(), champions, summoners }
   await mkdir(new URL('.', OUT), { recursive: true })

@@ -1,8 +1,8 @@
 import type { AbilityKey } from '../../shared/types'
 
 /**
- * Basic abilities worth watching by default: escapes, spell shields and the main catch tool.
- * Ultimates and summoner spells are always highlighted. Clicking an ability in the app toggles it.
+ * Basic abilities the Tracker shows by default: escapes, spell shields and the main catch tool.
+ * Abilities with a long cooldown are added on top (see App.tsx). Clicking Q/W/E in the Sheet changes the choice.
  */
 export const DEFAULT_KEY_ABILITIES: Record<string, AbilityKey[]> = {
   Ahri: ['E'], Akali: ['W'], Blitzcrank: ['Q'], Caitlyn: ['E'], Camille: ['E'], Ekko: ['E'], Ezreal: ['E'],

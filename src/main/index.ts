@@ -13,7 +13,7 @@ const identity = (p: LiveGame['activePlayer']) => ({
 })
 
 /**
- * Keeps only the fields the sheet uses. The full response also carries items, runes, scores, stats
+ * Keeps only the fields the app uses. The full response also carries items, runes, scores, stats
  * and events, which change every second and would make every poll look like a new game state.
  */
 function trim(game: LiveGame): LiveGame {
