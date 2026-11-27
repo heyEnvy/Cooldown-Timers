@@ -32,6 +32,27 @@ describe('buildEnemies', () => {
     expect(hasLaneView(buildEnemies(withMyPosition(''), gameData).enemies)).toBe(false)
   })
 
+  it('shows the blue team as enemies when you are on red', () => {
+    const red: LiveGame = { ...DEMO_GAME, activePlayer: { riotId: 'Enemy3#DEMO' } }
+    expect(buildEnemies(red, gameData).enemies.map((e) => e.championName)).toEqual(['Garen', 'Lee Sin', 'Ahri', 'Jinx', 'Thresh'])
+  })
+
+  it('identifies you by summonerName on clients without riotId', () => {
+    const old: LiveGame = {
+      ...DEMO_GAME,
+      activePlayer: { summonerName: 'Enemy3' },
+      allPlayers: DEMO_GAME.allPlayers.map(({ riotId, ...p }) => ({ ...p, summonerName: riotId!.split('#')[0] })),
+    }
+    const { me, enemies } = buildEnemies(old, gameData)
+    expect(me?.championName).toBe('Yasuo')
+    expect(enemies[0].championName).toBe('Garen')
+  })
+
+  it("shows no enemies instead of guessing when you can't be found", () => {
+    const unknown: LiveGame = { ...DEMO_GAME, activePlayer: { riotId: 'Nobody#XYZ' } }
+    expect(buildEnemies(unknown, gameData)).toEqual({ me: null, enemies: [] })
+  })
+
   it('estimates ultimate rank from level', () => {
     expect([1, 5, 6, 10, 11, 15, 16, 18].map(ultRankAt)).toEqual([0, 0, 1, 1, 2, 2, 3, 3])
   })

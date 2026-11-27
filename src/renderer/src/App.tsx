@@ -75,6 +75,11 @@ export function App() {
             <p>The sheet fills in once you're in game, after the loading screen. Use Borderless or Windowed mode so this window can stay on top.</p>
             <button className="btn" onClick={() => setDemo(true)}>Preview with a sample game</button>
           </div>
+        ) : !me ? (
+          <div className="empty">
+            <p className="empty-title">Couldn't find you in this game</p>
+            <p>The game didn't say which player is you, so the enemy team is unknown. Spectating and replays work like this.</p>
+          </div>
         ) : (
           <>
             {demo && status.state !== 'live' && (

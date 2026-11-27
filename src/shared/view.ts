@@ -44,19 +44,32 @@ function findSummoner(data: GameData, spell: { displayName: string; rawDisplayNa
   return data.summoners[name] ?? data.summoners[spell.displayName] ?? { name: spell.displayName, icon: null, cooldown: null }
 }
 
-const playerId = (p: { riotId?: string; summonerName?: string }) => p.riotId || p.summonerName || ''
+type Identity = LiveGame['activePlayer']
+
+/** Every name a player can be identified by, since client versions disagree on which they send. */
+function identities(p: Identity): string[] {
+  const tagged = p.riotIdGameName && p.riotIdTagLine ? `${p.riotIdGameName}#${p.riotIdTagLine}` : undefined
+  return [p.riotId, tagged, p.summonerName, p.riotIdGameName].filter((x): x is string => !!x)
+}
+
+const playerId = (p: Identity) => identities(p)[0] ?? ''
 
 export function ultRankAt(level: number): number {
   return level >= 16 ? 3 : level >= 11 ? 2 : level >= 6 ? 1 : 0
 }
 
+/**
+ * Finds you among the players and returns the other team. When you can't be identified, returns
+ * no enemies rather than guessing a team, which would show your teammates as enemies.
+ */
 export function buildEnemies(game: LiveGame, data: GameData): { me: LivePlayer | null; enemies: EnemyView[] } {
-  const me = game.allPlayers.find((p) => playerId(p) === playerId(game.activePlayer)) ?? null
-  const myTeam = me?.team ?? 'ORDER'
-  const laneTargets = me ? LANE_OPPONENTS[me.position] : undefined
+  const mine = new Set(identities(game.activePlayer))
+  const me = game.allPlayers.find((p) => identities(p).some((id) => mine.has(id))) ?? null
+  if (!me) return { me: null, enemies: [] }
+  const laneTargets = LANE_OPPONENTS[me.position]
 
   const enemies = game.allPlayers
-    .filter((p) => p.team !== myTeam)
+    .filter((p) => p.team !== me.team)
     .sort((a, b) => POSITION_ORDER.indexOf(a.position) - POSITION_ORDER.indexOf(b.position))
     .map((p, i): EnemyView => ({
       id: `${playerId(p)}#${i}`,

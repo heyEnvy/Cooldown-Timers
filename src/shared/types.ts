@@ -43,7 +43,10 @@ export interface LivePlayer {
   level: number
   position: string
   team: 'ORDER' | 'CHAOS' | string
+  // Older clients send only summonerName; current ones add the riotId fields.
   riotId?: string
+  riotIdGameName?: string
+  riotIdTagLine?: string
   summonerName?: string
   summonerSpells: {
     summonerSpellOne: { displayName: string; rawDisplayName: string }
@@ -52,7 +55,7 @@ export interface LivePlayer {
 }
 
 export interface LiveGame {
-  activePlayer: { riotId?: string; summonerName?: string }
+  activePlayer: Pick<LivePlayer, 'riotId' | 'riotIdGameName' | 'riotIdTagLine' | 'summonerName'>
   allPlayers: LivePlayer[]
   gameData: { gameMode: string; gameTime: number }
 }

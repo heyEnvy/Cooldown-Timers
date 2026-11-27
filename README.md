@@ -9,7 +9,7 @@ A small window that sits on top of League of Legends and shows your enemies' coo
 - **Key abilities.** Escapes and spell shields (Yasuo W, Yone E, Kassadin E...) are marked by default. Click any Q/W/E to mark or unmark it, and the choice is saved per champion.
 - **Ranges.** Hover an ability to see its range.
 
-It's a reference sheet, not a timer: it never tracks when an enemy uses something. Riot doesn't allow third-party apps to track enemy cooldowns, so this one only shows the same numbers you'd find on the wiki.
+It's a reference sheet, not a timer: it never tracks when an enemy uses something, and it only shows the same numbers you'd find on the wiki. Riot's rules for third-party apps ban tracking enemy cooldowns and ultimate timers. They don't say whether a static sheet like this is allowed, and the app isn't registered with Riot, so use it at your own risk.
 
 ## Running it
 
