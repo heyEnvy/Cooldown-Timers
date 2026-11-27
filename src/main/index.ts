@@ -57,7 +57,7 @@ function createWindow() {
     frame: false,
     alwaysOnTop: true,
     backgroundColor: '#0e1015',
-    title: 'LoL Cooldowns',
+    title: 'Envy Custom Client',
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       contextIsolation: true,

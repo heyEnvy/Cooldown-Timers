@@ -1,8 +1,10 @@
 {
-  "name": "lol-cooldowns",
+  "name": "envy-custom-client",
   "version": "0.1.0",
   "description": "A small always-on-top reference sheet of enemy League of Legends cooldowns, built from the League of Legends Wiki.",
   "private": true,
+  "license": "MIT",
+  "author": "Envy",
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {

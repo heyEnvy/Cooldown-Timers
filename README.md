@@ -1,4 +1,4 @@
-# LoL Cooldowns
+# Envy Custom Client
 
 A small window that sits on top of League of Legends and shows your enemies' cooldowns: summoner spells, ultimates, and every basic ability per rank. It finds the enemy champions on its own once the game loads, so there's nothing to type.
 
@@ -56,4 +56,8 @@ npm run dev        # run with hot reload
 
 Game data and icons come from the [League of Legends Wiki](https://wiki.leagueoflegends.com) and are available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `data/game-data.json` is derived from it and shared under the same license.
 
-LoL Cooldowns isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Envy Custom Client isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+
+## License
+
+The code is under the [MIT License](LICENSE). The wiki data in `data/game-data.json` stays under CC BY-SA 3.0, as noted above.
