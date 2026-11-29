@@ -80,7 +80,7 @@ function createWindow() {
     frame: false,
     alwaysOnTop: true,
     backgroundColor: '#0e1015',
-    title: 'Envy Custom Client',
+    title: 'Cooldown Timers',
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       contextIsolation: true,

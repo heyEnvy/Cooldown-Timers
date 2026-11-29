@@ -12,7 +12,7 @@ import type { Ability, AbilityKey, Champion, GameData, Summoner } from '../src/s
 import { parseValues, expand } from '../src/shared/wikitext'
 
 const WIKI = 'https://wiki.leagueoflegends.com/en-us'
-const HEADERS = { 'User-Agent': 'envy-custom-client/0.1 (open-source cooldown reference sheet)' }
+const HEADERS = { 'User-Agent': 'cooldown-timers/0.1 (open-source cooldown reference sheet)' }
 const OUT = new URL('../data/game-data.json', import.meta.url)
 
 async function get(url: string): Promise<string> {

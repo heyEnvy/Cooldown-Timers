@@ -1,4 +1,4 @@
-# Cooldown TImers
+# Cooldown Timers
 
 A small window that sits on top of League of Legends and shows your enemies' cooldowns. It finds the enemy champions once the game loads, so there's nothing to type.
 
@@ -21,7 +21,7 @@ This is an educational project. Riot's rules for third-party apps ban tracking e
 
 ## Download
 
-Get `EnvyCustomClient.exe` from the [latest release](https://github.com/heyEnvy/Cooldown-Timers/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
+Get `CooldownTimers.exe` from the [latest release](https://github.com/heyEnvy/Cooldown-Timers/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
 
 Windows may say "Windows protected your PC", because the exe isn't signed. Click **More info**, then **Run anyway**.
 
@@ -38,7 +38,7 @@ npm start              # build and open the window
 npm start -- --demo    # open with a sample game, no League needed
 ```
 
-To build a standalone Windows app instead, run `npm run dist`. It creates `dist/EnvyCustomClient.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
+To build a standalone Windows app instead, run `npm run dist`. It creates `dist/CooldownTimers.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
 
 ## Updating the data
 
@@ -72,7 +72,7 @@ npm run dev        # run with hot reload
 
 Game data and icons come from the [League of Legends Wiki](https://wiki.leagueoflegends.com) and are available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `data/game-data.json` is derived from it and shared under the same license.
 
-Envy Custom Client isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+Cooldown Timers isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 ## License
 

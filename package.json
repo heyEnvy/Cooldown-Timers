@@ -1,5 +1,5 @@
 {
-  "name": "envy-custom-client",
+  "name": "cooldown-timers",
   "version": "0.1.0",
   "description": "A small always-on-top reference sheet of enemy League of Legends cooldowns, built from the League of Legends Wiki.",
   "private": true,
@@ -39,8 +39,8 @@
     "electron-winstaller": false
   },
   "build": {
-    "appId": "com.heyenvy.envycustomclient",
-    "productName": "Envy Custom Client",
+    "appId": "com.heyenvy.cooldowntimers",
+    "productName": "Cooldown Timers",
     "directories": {
       "output": "dist"
     },
@@ -52,7 +52,7 @@
       "target": "portable"
     },
     "portable": {
-      "artifactName": "EnvyCustomClient.exe"
+      "artifactName": "CooldownTimers.exe"
     }
   }
 }
