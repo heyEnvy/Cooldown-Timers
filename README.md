@@ -19,7 +19,15 @@ Ranks come from the enemy's level. The ult rank is exact (6 / 11 / 16). The game
 
 This is an educational project. Riot's rules for third-party apps ban tracking enemy summoner spell and ability cooldowns, including helping players track them with timers. Keep **Timers** off outside custom games. The app can't tell a custom game from a matchmade one, so that's up to you. Without timers it's a reference sheet with the same numbers you'd find on the wiki; Riot's rules don't say whether that's allowed. The app isn't registered with Riot, so use it at your own risk.
 
-## Running it
+## Download
+
+Get `EnvyCustomClient.exe` from the [latest release](https://github.com/heyEnvy/Cooldown-Timers/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
+
+Windows may say "Windows protected your PC", because the exe isn't signed. Click **More info**, then **Run anyway**.
+
+Play League in **Borderless** or **Windowed** mode so the window can stay on top. The window fills in after the loading screen, when the game's local [Live Client Data API](https://developer.riotgames.com/docs/lol#game-client-api) comes up.
+
+## Running it from source
 
 Needs [Node.js](https://nodejs.org) 22 or newer.
 
@@ -31,8 +39,6 @@ npm start -- --demo    # open with a sample game, no League needed
 ```
 
 To build a standalone Windows app instead, run `npm run dist`. It creates `dist/EnvyCustomClient.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
-
-Play League in **Borderless** or **Windowed** mode so the window can stay on top. The window fills in after the loading screen, when the game's local [Live Client Data API](https://developer.riotgames.com/docs/lol#game-client-api) comes up.
 
 ## Updating the data
 
