@@ -1,4 +1,4 @@
-# Envy Custom Client
+# Cooldown TImers
 
 A small window that sits on top of League of Legends and shows your enemies' cooldowns. It finds the enemy champions once the game loads, so there's nothing to type.
 
