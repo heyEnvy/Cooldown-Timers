@@ -1,7 +1,7 @@
 {
-  "name": "cooldown-timers",
+  "name": "1v9-lol",
   "version": "0.1.0",
-  "description": "A small always-on-top reference sheet of enemy League of Legends cooldowns, built from the League of Legends Wiki.",
+  "description": "A League of Legends companion: runes, spells and builds in champion select, enemy cooldowns in game.",
   "private": true,
   "license": "MIT",
   "author": "Envy",
@@ -39,8 +39,8 @@
     "electron-winstaller": false
   },
   "build": {
-    "appId": "com.heyenvy.cooldowntimers",
-    "productName": "Cooldown Timers",
+    "appId": "com.heyenvy.1v9lol",
+    "productName": "1v9.lol",
     "directories": {
       "output": "dist"
     },
@@ -52,7 +52,7 @@
       "target": "portable"
     },
     "portable": {
-      "artifactName": "CooldownTimers.exe"
+      "artifactName": "1v9.lol.exe"
     }
   }
 }

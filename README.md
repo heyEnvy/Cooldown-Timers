@@ -1,10 +1,24 @@
-# Cooldown Timers
+# 1v9.lol
 
-A small window that sits on top of League of Legends and shows your enemies' cooldowns. It finds the enemy champions once the game loads, so there's nothing to type.
+**1v9.lol** is a League of Legends companion that sits on top of the game. In champion select it shows Master+ runes, summoner spells and item builds for your pick and imports them into the client in one click. Once the game loads it shows your enemies' cooldowns.
 
 ![Screenshot](docs/screenshot.png)
 
-It has two tabs:
+## Champion select: runes and builds
+
+When you lock in or hover a champion, 1v9.lol shows Master+ data from [lolalytics](https://lolalytics.com) for your pick and role, optionally against one enemy:
+
+- **Runes**: the most popular page and the highest win rate page.
+- **Summoner spells** and **skill order**.
+- **Items**: starting items, boots, and the most picked 1st to 4th items.
+
+**Import** writes the chosen rune page, the spells and an item set into the League client. Pages and item sets it creates start with `1v9`, and it only ever replaces its own, never yours. If there's no free rune page slot, delete one or rename one to start with `1v9`. Nothing in the client changes until you click Import.
+
+**Save as mine** copies the rune page and spells you have in the client now, plus your own item set for that champion, and offers them as a "mine" option next time you play it.
+
+## In game: cooldowns
+
+Once the game loads, the app finds the enemy champions by itself, so there's nothing to type. It has two tabs:
 
 - **Tracker** puts all five enemies on one screen with large icons: both summoner spells, the ultimate, and any basic abilities you pick. Each tile shows the cooldown at the enemy's current level.
 - **Sheet** lists every ability per rank, one card per enemy. In **Lane** view your lane opponent is open and the others are collapsed; jungle, or games without assigned lanes, show everyone. Hover an ability to see its range.
@@ -21,7 +35,7 @@ This is an educational project. Riot's rules for third-party apps ban tracking e
 
 ## Download
 
-Get `CooldownTimers.exe` from the [latest release](https://github.com/heyEnvy/Cooldown-Timers/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
+Get `1v9.lol.exe` from the [latest release](https://github.com/heyEnvy/Cooldown-Timers/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
 
 Windows may say "Windows protected your PC", because the exe isn't signed. Click **More info**, then **Run anyway**.
 
@@ -38,7 +52,7 @@ npm start              # build and open the window
 npm start -- --demo    # open with a sample game, no League needed
 ```
 
-To build a standalone Windows app instead, run `npm run dist`. It creates `dist/CooldownTimers.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
+To build a standalone Windows app instead, run `npm run dist`. It creates `dist/1v9.lol.exe`, which runs without installing anything. Windows may show a "Windows protected your PC" warning because the exe isn't code-signed; click **More info**, then **Run anyway**.
 
 ## Updating the data
 
@@ -70,9 +84,9 @@ npm run dev        # run with hot reload
 
 ## Credits
 
-Game data and icons come from the [League of Legends Wiki](https://wiki.leagueoflegends.com) and are available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `data/game-data.json` is derived from it and shared under the same license.
+Runes, spells and builds come from [lolalytics](https://lolalytics.com). Game data and icons come from the [League of Legends Wiki](https://wiki.leagueoflegends.com) and are available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). `data/game-data.json` is derived from it and shared under the same license.
 
-Cooldown Timers isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+1v9.lol isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 
 ## License
 

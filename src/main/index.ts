@@ -1,10 +1,14 @@
 import { app, BrowserWindow, ipcMain, screen } from 'electron'
-import { request } from 'node:https'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { GameStatus, LiveGame } from '../shared/types'
+import type { Build } from '../shared/champselect'
+import { localJson } from './local-https'
+import { getLookups, importBuild, loadMine, readChampSelect, saveMine } from './lcu'
+import { fetchStats } from './stats'
+import { DEMO_PICK } from '../shared/demo'
 
-const LIVE_URL = 'https://127.0.0.1:2999/liveclientdata/allgamedata'
+const LIVE_PORT = 2999
 const POLL_MS = 2000
 const boundsFile = () => join(app.getPath('userData'), 'window.json')
 
@@ -31,31 +35,15 @@ function trim(game: LiveGame): LiveGame {
   }
 }
 
-/**
- * Reads the game's Live Client Data API. The game serves it on localhost with a self-signed Riot
- * certificate, so certificate checks are off for this one local request only.
- */
-function fetchLiveGame(): Promise<{ game: LiveGame; gameTime: number } | null> {
-  return new Promise((resolve) => {
-    const req = request(LIVE_URL, { rejectUnauthorized: false, timeout: 1500 }, (res) => {
-      if (res.statusCode !== 200) { res.resume(); return resolve(null) }
-      let body = ''
-      res.setEncoding('utf8')
-      res.on('data', (chunk) => (body += chunk))
-      res.on('end', () => {
-        try {
-          const game = JSON.parse(body) as LiveGame & { gameData?: { gameTime?: number } }
-          // During loading the API answers before players are filled in.
-          resolve(game.allPlayers?.length ? { game: trim(game), gameTime: game.gameData?.gameTime ?? 0 } : null)
-        } catch {
-          resolve(null)
-        }
-      })
-    })
-    req.on('timeout', () => req.destroy())
-    req.on('error', () => resolve(null))
-    req.end()
-  })
+/** Reads the game's Live Client Data API, which only answers while a game is running. */
+async function fetchLiveGame(): Promise<{ game: LiveGame; gameTime: number } | null> {
+  try {
+    const game = await localJson<LiveGame & { gameData?: { gameTime?: number } }>(LIVE_PORT, '/liveclientdata/allgamedata')
+    // During loading the API answers before players are filled in.
+    return game.allPlayers?.length ? { game: trim(game), gameTime: game.gameData?.gameTime ?? 0 } : null
+  } catch {
+    return null
+  }
 }
 
 function loadBounds(): Electron.Rectangle | null {
@@ -80,7 +68,7 @@ function createWindow() {
     frame: false,
     alwaysOnTop: true,
     backgroundColor: '#0e1015',
-    title: 'Cooldown Timers',
+    title: '1v9.lol',
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),
       contextIsolation: true,
@@ -97,12 +85,17 @@ function createWindow() {
   if (process.env.ELECTRON_RENDERER_URL) win.loadURL(process.env.ELECTRON_RENDERER_URL + query)
   else win.loadFile(join(import.meta.dirname, '../renderer/index.html'), { search: query })
 
+  // `npm run dev -- -- --demo-select`: champion select as Ahri mid without the client. Stats are real; Import is off.
+  const demoSelect = process.argv.includes('--demo-select')
   let last: GameStatus = { state: 'waiting' }
   let lastJson = JSON.stringify(last)
   let timer: NodeJS.Timeout
   const poll = async () => {
     const live = await fetchLiveGame()
-    const status: GameStatus = live ? { state: 'live', game: live.game } : { state: 'waiting' }
+    // Outside a game, the League client says whether champion select is on.
+    const champSelect = live ? null : demoSelect ? DEMO_PICK : await readChampSelect()
+    const status: GameStatus = live ? { state: 'live', game: live.game }
+      : champSelect ? { state: 'champ-select', champSelect } : { state: 'waiting' }
     // The trimmed game only changes on level-ups and the like, so most polls send nothing.
     const json = JSON.stringify(status)
     if (json !== lastJson) {
@@ -118,6 +111,20 @@ function createWindow() {
   win.on('closed', () => clearTimeout(timer))
 
   ipcMain.handle('game-status', () => last)
+  // Champion select actions always act on the pick as it is now, not on what the window last saw.
+  const pick = () => (last.state === 'champ-select' && last.champSelect.championId ? last.champSelect : null)
+  const need = () => { const p = pick(); if (!p) throw new Error('Not in champion select'); return p }
+  // The sample game's preview has no client, so it reads game data from Community Dragon.
+  ipcMain.handle('cs-lookups', (_, offline: boolean) => getLookups(demoSelect || offline))
+  ipcMain.handle('cs-mine', () => (demoSelect ? null : loadMine(need())))
+  // Stats only read lolalytics, so the sample game's preview may ask for its own pick.
+  ipcMain.handle('cs-stats', (_, vs: string | null, demo: boolean) => {
+    const p = demo ? DEMO_PICK : need()
+    return fetchStats(p.championName, p.position, vs ?? undefined)
+  })
+  const demoOff = () => { throw new Error('Demo: open League and join champion select to import or save.') }
+  ipcMain.handle('cs-import', (_, build: Build) => (demoSelect ? demoOff() : importBuild(need(), build)))
+  ipcMain.handle('cs-save', () => (demoSelect ? demoOff() : saveMine(need())))
   ipcMain.on('window-close', () => win.close())
   ipcMain.on('window-minimize', () => win.minimize())
 }

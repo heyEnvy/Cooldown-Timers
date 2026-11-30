@@ -1,4 +1,5 @@
 import type { LiveGame, LivePlayer } from './types'
+import type { ChampSelectState } from './champselect'
 
 const spell = (id: string, name: string) => ({ displayName: name, rawDisplayName: `GeneratedTip_SummonerSpell_${id}_DisplayName` })
 
@@ -28,3 +29,6 @@ export const DEMO_GAME: LiveGame = {
     player('Leona', 'Leona', 'CHAOS', 'UTILITY', 7, FLASH, ['SummonerExhaust', 'Exhaust'], 'Enemy5#DEMO'),
   ],
 }
+
+/** Your pick in the sample game (Ahri mid, Flash + Ignite), for previewing runes and build. */
+export const DEMO_PICK: ChampSelectState = { championId: 103, championName: 'Ahri', position: 'middle', mapId: 11, spells: [4, 14] }

@@ -2,11 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import rawData from '../../../data/game-data.json'
 import type { AbilityKey, GameData, GameStatus } from '../../shared/types'
 import { buildEnemies, hasLaneView, POSITION_LABEL } from '../../shared/view'
-import { DEMO_GAME } from '../../shared/demo'
+import { DEMO_GAME, DEMO_PICK } from '../../shared/demo'
 import { gameTimeNow, type GameClock } from '../../shared/timers'
 import { DEFAULT_KEY_ABILITIES } from './keyAbilities'
 import { EnemyCard } from './Sheet'
 import { Tracker } from './Tracker'
+import { ChampSelect } from './ChampSelect'
 import { CloseGlyph, MinimizeGlyph } from './ui'
 
 const data = rawData as GameData
@@ -41,7 +42,7 @@ const defaultKeys = (apiName: string): AbilityKey[] => {
 export function App() {
   const [status, setStatus] = useState<GameStatus>({ state: 'waiting' })
   const [demo, setDemo] = useState(() => new URLSearchParams(location.search).has('demo'))
-  const [view, setView] = useStored<'tracker' | 'sheet'>('view', 'tracker')
+  const [view, setView] = useStored<'tracker' | 'sheet' | 'build'>('view', 'tracker')
   const [mode, setMode] = useStored<'lane' | 'all'>('mode', 'lane')
   const [keyAbilities, setKeyAbilities] = useStored<Record<string, AbilityKey[]>>('key-abilities', {})
   const [timersOn, setTimersOn] = useStored('timers', false)
@@ -58,10 +59,19 @@ export function App() {
   }, [])
 
   const live = status.state === 'live'
+  const champSelect = status.state === 'champ-select' ? status.champSelect : null
+  const championNamed = (name: string) => Object.values(data.champions).find((c) => c.name === name) ?? null
+  const pickedChampion = champSelect ? championNamed(champSelect.championName) : null
+
+  // The game loading in means champion select is over: open the Tracker.
+  useEffect(() => { if (live) setView('tracker') }, [live])
   const game = live ? status.game : demo ? DEMO_GAME : null
   const { me, enemies } = useMemo(() => (game ? buildEnemies(game, data) : { me: null, enemies: [] }), [game])
   const laneAvailable = hasLaneView(enemies)
   const laneMode = mode === 'lane' && laneAvailable
+  // Runes and build only have a tab in the sample game; a real game shows them in champion select.
+  const showBuild = demo && !live
+  const shown = view === 'build' && !showBuild ? 'tracker' : view
 
   // The demo has no game clock, so it starts one at the sample game's time.
   useEffect(() => {
@@ -116,27 +126,42 @@ export function App() {
   return (
     <div className="app">
       <header className="titlebar">
-        <span className="title">Cooldowns</span>
-        <span className={`pill ${live ? 'live' : demo ? 'demo' : ''}`}>{live ? 'In game' : demo ? 'Demo' : 'Waiting'}</span>
+        <span className="title">1v9.lol</span>
+        <span className={`pill ${live ? 'live' : champSelect ? 'select' : demo ? 'demo' : ''}`}>
+          {live ? 'In game' : champSelect ? 'Champ select' : demo ? 'Demo' : 'Waiting'}
+        </span>
         <div className="spacer" />
         <button className="icon-btn" onClick={() => window.api.minimize()} aria-label="Minimize"><MinimizeGlyph /></button>
         <button className="icon-btn close" onClick={() => window.api.close()} aria-label="Close"><CloseGlyph /></button>
       </header>
 
-      {me && (
+      {champSelect && (
         <nav className="toolbar">
           <div className="segmented" role="tablist">
-            <button role="tab" aria-selected={view === 'tracker'} className={view === 'tracker' ? 'on' : ''} onClick={() => setView('tracker')}>Tracker</button>
-            <button role="tab" aria-selected={view === 'sheet'} className={view === 'sheet' ? 'on' : ''} onClick={() => setView('sheet')}>Sheet</button>
+            <button role="tab" aria-selected className="on">Champ select</button>
+            <button role="tab" aria-selected={false} disabled title="Opens when the game loads">Tracker</button>
+            <button role="tab" aria-selected={false} disabled title="Opens when the game loads">Sheet</button>
           </div>
-          {view === 'sheet' && (
+        </nav>
+      )}
+
+      {!champSelect && me && (
+        <nav className="toolbar">
+          <div className="segmented" role="tablist">
+            <button role="tab" aria-selected={shown === 'tracker'} className={shown === 'tracker' ? 'on' : ''} onClick={() => setView('tracker')}>Tracker</button>
+            <button role="tab" aria-selected={shown === 'sheet'} className={shown === 'sheet' ? 'on' : ''} onClick={() => setView('sheet')}>Sheet</button>
+            {showBuild && (
+              <button role="tab" aria-selected={shown === 'build'} className={shown === 'build' ? 'on' : ''} onClick={() => setView('build')}>Runes &amp; build</button>
+            )}
+          </div>
+          {shown === 'sheet' && (
             <div className="segmented" title={laneAvailable ? '' : 'Lane view needs a known lane (not jungle)'}>
               <button className={laneMode ? 'on' : ''} disabled={!laneAvailable} onClick={() => setMode('lane')}>Lane</button>
               <button className={!laneMode ? 'on' : ''} onClick={() => setMode('all')}>All</button>
             </div>
           )}
           <div className="spacer" />
-          <button
+          {shown !== 'build' && <button
             className={`toggle ${timersOn ? 'on' : ''}`}
             aria-pressed={timersOn}
             onClick={() => { setTimersOn(!timersOn); setTimers({}) }}
@@ -144,15 +169,17 @@ export function App() {
           >
             <span className="dot" aria-hidden />
             Timers
-          </button>
+          </button>}
         </nav>
       )}
 
       <main className="content">
-        {!game ? (
+        {champSelect ? (
+          <ChampSelect cs={champSelect} champion={pickedChampion} />
+        ) : !game ? (
           <div className="empty">
             <p className="empty-title">Waiting for a game</p>
-            <p>The window fills in once you're in game, after the loading screen. Use Borderless or Windowed mode so it can stay on top.</p>
+            <p>Runes and your build show up in champion select. Cooldowns fill in after the loading screen. Use Borderless or Windowed mode so the window can stay on top.</p>
             <button className="btn" onClick={() => setDemo(true)}>Preview with a sample game</button>
           </div>
         ) : !me ? (
@@ -168,7 +195,9 @@ export function App() {
                 <button className="link" onClick={() => setDemo(false)}>Exit demo</button>
               </div>
             )}
-            {view === 'tracker' ? (
+            {shown === 'build' ? (
+              <ChampSelect cs={DEMO_PICK} champion={championNamed(DEMO_PICK.championName)} demo />
+            ) : shown === 'tracker' ? (
               <Tracker enemies={enemies} keysFor={keysFor} timer={timerControls} />
             ) : (
               enemies.map((e) => (
@@ -189,7 +218,9 @@ export function App() {
       </main>
 
       <footer className="footer">
-        Base cooldowns, before ability haste. Data from the League of Legends Wiki (CC BY-SA).
+        {champSelect
+          ? 'Master+ stats from lolalytics.com. Nothing changes in the client until you click Import.'
+          : 'Base cooldowns, before ability haste. Data from the League of Legends Wiki (CC BY-SA).'}
       </footer>
     </div>
   )

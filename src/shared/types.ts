@@ -59,4 +59,7 @@ export interface LiveGame {
   allPlayers: LivePlayer[]
 }
 
-export type GameStatus = { state: 'waiting' } | { state: 'live'; game: LiveGame }
+export type GameStatus =
+  | { state: 'waiting' }
+  | { state: 'champ-select'; champSelect: import('./champselect').ChampSelectState }
+  | { state: 'live'; game: LiveGame }
