@@ -35,7 +35,7 @@ This is an educational project. Riot's rules for third-party apps ban tracking e
 
 ## Download
 
-Get `1v9.lol.exe` from the [latest release](https://github.com/heyEnvy/Cooldown-Timers/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
+Get `1v9.lol.exe` from the [latest release](https://github.com/heyEnvy/1v9.lol/releases/latest) and double-click it. There's nothing to install. It takes a few seconds to open the first time.
 
 Windows may say "Windows protected your PC", because the exe isn't signed. Click **More info**, then **Run anyway**.
 
